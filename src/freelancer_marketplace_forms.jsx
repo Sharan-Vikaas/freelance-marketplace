@@ -308,25 +308,40 @@ const JobIntakeForm = () => {
     }
   };
 
-  const handleSubmit = () => {
-    setErrors({});
+  const handleSubmit = async () => {
+  setErrors({});
 
-    const parseData = {
-      ...formData,
-      budget_min: parseFloat(formData.budget_min) || 0,
-      budget_max: parseFloat(formData.budget_max) || 0
-    };
+  const parseData = {
+    ...formData,
+    budget_min: parseFloat(formData.budget_min) || 0,
+    budget_max: parseFloat(formData.budget_max) || 0
+  };
 
-    const { isValid, errors: validationErrors } = validateJobForm(parseData);
+  const { isValid, errors: validationErrors } = validateJobForm(parseData);
 
-    if (!isValid) {
-      setErrors(validationErrors);
-      return;
+  if (!isValid) {
+    setErrors(validationErrors);
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/jobs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(parseData),
+    });
+
+    if (!res.ok) {
+      throw new Error("Failed to submit job");
     }
 
-    console.log('Job Form Submitted:', parseData);
-    alert('Job posted successfully! Check console for data.');
-  };
+    alert("Job posted successfully!");
+  } catch (err) {
+    console.error(err);
+    alert("Something went wrong submitting the job.");
+  }
+};
+
 
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4">
@@ -497,26 +512,41 @@ const FreelancerIntakeForm = () => {
     handleChange('portfolio_links', newLinks.length ? newLinks : ['']);
   };
 
-  const handleSubmit = () => {
-    setErrors({});
+  const handleSubmit = async () => {
+  setErrors({});
 
-    const parseData = {
-      ...formData,
-      min_rate: parseFloat(formData.min_rate) || 0,
-      max_rate: parseFloat(formData.max_rate) || 0,
-      portfolio_links: formData.portfolio_links.filter(link => link.trim() !== '')
-    };
+  const parseData = {
+    ...formData,
+    min_rate: parseFloat(formData.min_rate) || 0,
+    max_rate: parseFloat(formData.max_rate) || 0,
+    portfolio_links: formData.portfolio_links.filter(link => link.trim() !== "")
+  };
 
-    const { isValid, errors: validationErrors } = validateFreelancerForm(parseData);
+  const { isValid, errors: validationErrors } = validateFreelancerForm(parseData);
 
-    if (!isValid) {
-      setErrors(validationErrors);
-      return;
+  if (!isValid) {
+    setErrors(validationErrors);
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/freelancers", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(parseData),
+    });
+
+    if (!res.ok) {
+      throw new Error("Failed to submit freelancer profile");
     }
 
-    console.log('Freelancer Form Submitted:', parseData);
-    alert('Profile created successfully! Check console for data.');
-  };
+    alert("Freelancer profile created successfully!");
+  } catch (err) {
+    console.error(err);
+    alert("Something went wrong submitting the profile.");
+  }
+};
+
 
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4">
